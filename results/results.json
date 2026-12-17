@@ -1,0 +1,14 @@
+{
+  "n_docs": 1000,
+  "n_queries": 300,
+  "seed": 7,
+  "decay0.0_1bit_8B": 0.4767,
+  "decay0.0_1bit_32B": 0.99,
+  "decay0.0_8bit_8B": 0.1067,
+  "decay0.4_1bit_8B": 0.7533,
+  "decay0.4_1bit_32B": 0.9733,
+  "decay0.4_8bit_8B": 0.7367,
+  "decay0.8_1bit_8B": 0.4033,
+  "decay0.8_1bit_32B": 0.2833,
+  "decay0.8_8bit_8B": 0.8633
+}

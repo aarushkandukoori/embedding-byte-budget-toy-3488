@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spending a Fixed Byte Budget on Embedding Dimensions or Bits</title>
+<style>
+body{font:17px/1.55 Georgia,serif;max-width:760px;margin:2.2rem auto;padding:0 1rem;color:#111}
+h1{font-size:1.7rem;margin-bottom:.2rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ccc}
+table{border-collapse:collapse}td{border:1px solid #bbb;padding:.25rem .6rem;font:15px ui-monospace,Menlo,monospace}
+img,video{max-width:100%;height:auto}.note{background:#f4f4f4;padding:.7rem 1rem;border-left:4px solid #999}
+a{color:#0b4f9c}footer{margin-top:2.5rem;color:#555;font-size:.9rem}
+</style></head><body>
+<h1>Spending a Fixed Byte Budget on Embedding Dimensions or Bits</h1>
+<p>A toy sweep on synthetic data that measures how recall changes when a fixed number of bytes per document is split between more dimensions and more bits per dimension.</p>
+<p class="note">A small toy illustration on synthetic data. Inspired by Atmakuri et al., SPECTER3: Embeddings for Scientific Search and Patent Retrieval (arXiv:2612.23488).
+It is not a reproduction of that paper and does not use its data or results.</p>
+<h2>What the demo does</h2><p>The demo makes 1,000 synthetic document vectors with 256 dimensions and 300 noisy queries, each with one known target document. It stores the first dimensions of each vector at 1, 2, 4 or 8 bits, so that every code uses exactly 4, 8, 16 or 32 bytes. It then measures how often the target is in the top 10. The sweep is repeated for three signal profiles, from flat (every dimension carries the same signal) to steep (the first dimensions carry most of it). The noise is the same size in every dimension, so late dimensions in the steep profile are mostly noise. This is a toy illustration on synthetic data, and it only describes what this setup does.</p>
+<h2>What it showed (synthetic data, one toy setup)</h2>
+<table><tr><td>Number of synthetic documents</td><td>1000</td></tr><tr><td>Number of synthetic queries</td><td>300</td></tr><tr><td>Random seed</td><td>7</td></tr><tr><td>Recall at 10, flat signal (0.0), 1 bit, 8 bytes</td><td>0.4767</td></tr><tr><td>Recall at 10, flat signal (0.0), 1 bit, 32 bytes</td><td>0.99</td></tr><tr><td>Recall at 10, flat signal (0.0), 8 bits, 8 bytes</td><td>0.1067</td></tr><tr><td>Recall at 10, middle signal (0.4), 1 bit, 8 bytes</td><td>0.7533</td></tr><tr><td>Recall at 10, middle signal (0.4), 1 bit, 32 bytes</td><td>0.9733</td></tr><tr><td>Recall at 10, middle signal (0.4), 8 bits, 8 bytes</td><td>0.7367</td></tr><tr><td>Recall at 10, steep signal (0.8), 1 bit, 8 bytes</td><td>0.4033</td></tr><tr><td>Recall at 10, steep signal (0.8), 1 bit, 32 bytes</td><td>0.2833</td></tr><tr><td>Recall at 10, steep signal (0.8), 8 bits, 8 bytes</td><td>0.8633</td></tr></table>
+<ul><li>In this toy run, when every dimension carried the same signal, 1 bit per dimension scored best at all four byte budgets. At 8 bytes, recall at 10 was 0.477 with 1 bit and 0.107 with 8 bits.</li><li>With the middle signal profile (decay 0.4), 2 or 4 bits scored best. At 8 bytes, 4 bits reached 0.910 and 2 bits reached 0.903, so the gap between them was small.</li><li>With the steep profile (decay 0.8), the best choice was 4 bits at 4 and 8 bytes, and 8 bits at 16 and 32 bytes.</li><li>In the steep profile, 1-bit codes got worse as bytes were added, going from 0.460 at 4 bytes to 0.283 at 32 bytes. In this setup, the added late dimensions are mostly noise.</li></ul>
+<p><img src="figure.png" alt="Figure from the demo run (synthetic data)"></p>
+
+<h2>Limits</h2><ul><li>All vectors and queries are synthetic. The signal profiles and the equal noise in every dimension were chosen by hand, and real embeddings may behave differently.</li><li>The run uses one seed, 1000 documents and 300 queries, so small gaps between settings may not mean much.</li><li>This does not use the paper&#x27;s data, models or code. It is not a test of the paper&#x27;s method or results.</li></ul>
+<h2>A small project we could try</h2>
+<p><strong>How Should a Paper Embedding Spend Its Bytes</strong>. At a fixed number of bytes per paper, is it better to keep more dimensions at 1 bit or fewer dimensions at more bits? Does the answer change between paper search and patent search, or between trained and held-out tasks?</p>
+<ol><li>Week 1: Embed a small set of released paper and patent tasks with the base model, and check the full float scores.</li><li>Week 2: Compare 1, 2, 4 and 8 bits per dimension at equal bytes, using nested prefixes of the same embeddings.</li><li>Week 3: Measure how signal is spread across dimensions for each task, and test whether it predicts the best split.</li><li>Week 4: Repeat on tasks not used so far, then write a short note with code, including any negative results.</li></ol>
+<p><a href="proposal.pdf">Proposal as a one-page PDF</a></p>
+<h2>Code</h2><p><a href="https://github.com/aarushkandukoori/embedding-byte-budget-toy-3488">https://github.com/aarushkandukoori/embedding-byte-budget-toy-3488</a> (MIT license). Run it with
+<code>python3 src/run_demo.py</code>.</p>
+<footer>Made by Aarush Kandukoori, Carnegie Mellon University. Contact: akanduko@andrew.cmu.edu</footer>
+</body></html>
